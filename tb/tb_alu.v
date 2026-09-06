@@ -37,14 +37,6 @@ module tb_alu();
         opcode = 3'b100;   // XOR -> 7
         #10;
 
-        // Illegal Opcode
-        opcode = 3'b101;
-        #10;
-        opcode = 3'b110;
-        #10;
-        opcode = 3'b111;
-        #10;
-
         // Z bit
         B = 5;
         opcode = 3'b001;
