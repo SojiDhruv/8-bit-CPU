@@ -15,7 +15,7 @@ assign diffv = (~diff[7] & ~B[7] & A[7]) | (diff[7] & B[7] & ~A[7]);
 
 assign status_register[7:4] = 4'b0000;    // reserved bits
 
-assign status_register[3] = (out == 0);     // Z
+assign status_register[3] = (out == 0) && (opcode != 3'b101) && (opcode != 3'b110) && (opcode != 3'b111);     // Z
 assign status_register[2] = out[7];         // S
 assign status_register[1] = (opcode == 3'b000) ? sumv : (opcode == 3'b001) ? diffv : 1'b0;   // V
 assign status_register[0] = (opcode == 3'b000) ? sum[8] : (opcode == 3'b001) ? diff[8] : 1'b0;   // C
