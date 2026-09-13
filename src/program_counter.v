@@ -20,11 +20,12 @@ always @(posedge clk) begin
         case(pcmux_sel)
             2'b00 : program_counter <= program_counter + 1;
             2'b01 : program_counter <= program_counter + 2;
-            default : 
+            2'b10, 2'b11: begin 
                 if (Z_flag)
                     program_counter <= ir2;
                 else
                     program_counter <= program_counter + 2;
+            end
         endcase
     end
 end

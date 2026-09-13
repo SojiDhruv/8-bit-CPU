@@ -6,6 +6,7 @@ module tb_program_counter();
     reg reset;
     reg [7:0] ir2;
     reg [2:0] opcode;
+    reg Z;
 
     wire [7:0] program_counter;
 
@@ -13,6 +14,7 @@ module tb_program_counter();
         .clk(clk),
         .reset(reset),
         .ir2(ir2),
+        .Z_flag(Z),
         .opcode(opcode),
         .program_counter(program_counter)
     );
@@ -23,6 +25,7 @@ module tb_program_counter();
         clk = 0;
         reset = 1;
         ir2 = 8'h3A;
+        Z = 0;
 
         // testing for 7 opcodes
         @(negedge clk);
@@ -50,7 +53,11 @@ module tb_program_counter();
         @(negedge clk);
 
         // testing BEQ  
-        opcode = 3'b111;
+        opcode = 3'b111; // PC += 2
+        #10;
+
+        Z = 1;
+        opcode = 3'b111; // PC = ir2
         #10;
 
         $finish;
