@@ -2,7 +2,7 @@
 
 module register_file(
     input clk,
-    input [3:0] write_en,
+    input [3:0] ld_reg,
     input [1:0] dr, sr,
     input [7:0] data,
     output [7:0] dr_out, sr_out
@@ -11,7 +11,7 @@ module register_file(
 reg [7:0] register_file [0:3];
 
 always @(posedge clk) begin
-    case (write_en)
+    case (ld_reg)
         4'b0001 : register_file[0] <= data;
         4'b0010 : register_file[1] <= data;
         4'b0100 : register_file[2] <= data;

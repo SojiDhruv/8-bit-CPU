@@ -27,23 +27,15 @@ endmodule
 module data_memory(
     input clk,
     input [7:0] data_in,
-    input write_en,
+    input ld_mem,
     input [7:0] address,
     output reg [7:0] data_out
 );
 
 reg [7:0] data_mem [0:255]; //256 bytes of data memory  
 
-// purely for testbench purposes, remove later
-//initial begin
-//    $readmemh(
-//        "C:/Useris/Dhruv Sojitra/Documents/RTL/my_cpu_repo/mem/tb_data.hex", 
-//        data_mem
-//    );
-//end
-
 always @(posedge clk) begin
-    if (write_en)
+    if (ld_mem)
         data_mem[address] <= data_in;
     data_out <= data_mem[address];
 end
