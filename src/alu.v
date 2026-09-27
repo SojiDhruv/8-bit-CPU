@@ -3,7 +3,7 @@
 module alu(
     input [7:0] A, B,
     input [2:0] opcode,
-    output [7:0] status_register,
+    output [7:0] alu_flags,
     output reg [7:0] out
 );
 
@@ -13,12 +13,12 @@ wire diffv, sumv;   // Overflow bits
 assign sumv = (sum[7] & ~B[7] & ~A[7]) | (~sum[7] & B[7] & A[7]);       // Overflow logic
 assign diffv = (~diff[7] & ~B[7] & A[7]) | (diff[7] & B[7] & ~A[7]);
 
-assign status_register[7:4] = 4'b0000;    // reserved bits
+assign alu_flags[7:4] = 4'b0000;    // reserved bits
 
-assign status_register[3] = (out == 0) && (opcode != 3'b101) && (opcode != 3'b110) && (opcode != 3'b111);     // Z
-assign status_register[2] = out[7];         // S
-assign status_register[1] = (opcode == 3'b000) ? sumv : (opcode == 3'b001) ? diffv : 1'b0;   // V
-assign status_register[0] = (opcode == 3'b000) ? sum[8] : (opcode == 3'b001) ? diff[8] : 1'b0;   // C
+assign alu_flags[3] = (out == 0) && (opcode != 3'b101) && (opcode != 3'b110) && (opcode != 3'b111);     // Z
+assign alu_flags[2] = out[7];         // S
+assign alu_flags[1] = (opcode == 3'b000) ? sumv : (opcode == 3'b001) ? diffv : 1'b0;   // V
+assign alu_flags[0] = (opcode == 3'b000) ? sum[8] : (opcode == 3'b001) ? diff[8] : 1'b0;   // C
 
 // Combinational Logic
 always @(*) begin

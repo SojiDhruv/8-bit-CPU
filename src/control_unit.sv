@@ -24,6 +24,7 @@ module control_unit (
         ST_MDR,     // MDR <- SR
         MEM_WRITE,  // M[MAR] <- MDR
         LD_MAR,     // MAR <- IR2
+        LDR_MAR,    // MAR <- SR
         LD_MDR,     // MDR <- M[MAR]
         WB_LD,      // DR <- MDR
         BEQ_CHECK,  // [Z] == 1?
@@ -43,7 +44,7 @@ module control_unit (
             IR_LOAD : ctrl = '0;
             PC_UPDATE : ctrl = '0;
             
-            // decode
+            // decode  
             DECODE : begin
                 ctrl.opcode = ir1[7:5];
                 ctrl.dr = ir1[3:2];
@@ -51,21 +52,22 @@ module control_unit (
             end
             
             // execute alu
-            ADD : ctrl.ld_reg = 1;
-            SUB : ctrl.ld_reg = 1;
-            AND : ctrl.ld_reg = 1;
-            OR : ctrl.ld_reg = 1;
-            XOR : ctrl.ld_reg = 1;
+            ADD : ctrl.ld_reg = 1; ctrl.ld_flags = 1; ctrl.reg_sel = 0;
+            SUB : ctrl.ld_reg = 1; ctrl.ld_flags = 1; ctrl.reg_sel = 0;
+            AND : ctrl.ld_reg = 1; ctrl.ld_flags = 1; ctrl.reg_sel = 0;
+            OR : ctrl.ld_reg = 1; ctrl.ld_flags = 1; ctrl.reg_sel = 0;
+            XOR : ctrl.ld_reg = 1; ctrl.ld_flags = 1; ctrl.reg_sel = 0;
             
             // execute store
             ST_MAR : ctrl.ld_mar = 1;
-            ST_MDR : ctrl.ld_mdr = 1;
+            ST_MDR : ctrl.ld_mdr = 1; ctrl.mdr_sel = 0;
             MEM_WRITE : ctrl.ld_mem = 1;
             
             // execute load
-            LD_MAR : ctrl.ld_mar = 1;
-            LD_MDR : ctrl.ld_mdr = 1;
-            WB_LD : ctrl.ld_reg = 1;
+            LD_MAR : ctrl.ld_mar = 1; ctrl.mar_sel = 1;
+            LDR_MAR : ctrl.ld_mar = 1; ctrl.mar_sel = 0;
+            LD_MDR : ctrl.ld_mdr = 1; ctrl.mdr_sel = 1;
+            WB_LD : ctrl.ld_reg = 1; ctrl.reg_sel = 1;
             
             // execute branch
             BEQ_CHECK : ctrl = '0;
@@ -106,6 +108,7 @@ module control_unit (
             MEM_WRITE : next_state = IR_LOAD;
 
             LD_MAR : next_state = LD_MDR;
+            LDR_MAR : next_state = LD_MDR;
             LD_MDR : next_state = WB_LD;
             WB_LD : next_state = IR_LOAD;
 

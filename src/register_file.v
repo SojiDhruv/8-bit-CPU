@@ -2,6 +2,7 @@
 
 module register_file(
     input clk,
+    input reset,
     input [3:0] ld_reg,
     input [1:0] dr, sr,
     input [7:0] data,
@@ -9,14 +10,21 @@ module register_file(
 );
 
 reg [7:0] register_file [0:3];
+integer i;
 
 always @(posedge clk) begin
-    case (ld_reg)
-        4'b0001 : register_file[0] <= data;
-        4'b0010 : register_file[1] <= data;
-        4'b0100 : register_file[2] <= data;
-        4'b1000 : register_file[3] <= data;
-    endcase
+    if (reset)
+        for (i = 0; i < 4; i = i + 1) begin
+            register_file[i] <= 0;
+        end
+    else begin
+        case (ld_reg)
+            4'b0001 : register_file[0] <= data;
+            4'b0010 : register_file[1] <= data;
+            4'b0100 : register_file[2] <= data;
+            4'b1000 : register_file[3] <= data;
+        endcase 
+    end
 end
 
 assign dr_out = (dr == 2'b00) ? register_file[0] :
