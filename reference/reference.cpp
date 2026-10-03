@@ -62,8 +62,8 @@ void Init_Processor(std::vector<uint8_t> fileArray, CPU& model){
 }
 
 void fetch(CPU& model){
-  model.IR1 = model.PC;
-  model.IR2 = model.PC + 1;
+  model.IR1 = model.InstructionMemory[model.PC];
+  model.IR2 = model.InstructionMemory[model.PC];
 }
 
 void decode(CPU& model, decodedInst& inst){
