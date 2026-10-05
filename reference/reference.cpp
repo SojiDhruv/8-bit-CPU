@@ -135,6 +135,6 @@ void Print_Trace(std::ostream& out, CPU& model, int i){
       << static_cast<int>(model.RegisterFile[1]) << '\t'
       << static_cast<int>(model.RegisterFile[2]) << '\t'
       << static_cast<int>(model.RegisterFile[3]) << '\t'
-      << static_cast<int>(model.DataMemory[100]) << "\t\t"
+      << static_cast<int>(model.DataMemory[100]) << '\t'
       << static_cast<int>(model.PC) << '\n';
 }
