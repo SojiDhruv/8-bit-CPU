@@ -27,4 +27,5 @@ void Fetch(CPU& model);
 void Decode(CPU& model, decodedInst& inst);
 void Execute(CPU& model, decodedInst& inst);
 
-void Print_Trace(CPU& model, int i);  // i is the instruction # from the file
+void Print_Console(CPU& model, int i);  // i is the instruction # from the file
+void Print_Trace(std::ostream& out, CPU& model, int i);  // i is the instruction # from the file

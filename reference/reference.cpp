@@ -8,27 +8,33 @@
 #include "reference.hpp"
 
 int main(void){
-  CPU reference_model;
-  decodedInst current_instruction;
-
-  std::vector<uint8_t> program;
-  std::string trace;
-  
-  program = Read_File("../mem/program.bin");
-  int num_instructions = program.size();
-
-  Processor_Init(program, reference_model);
-
-  Fetch(reference_model);
-  Decode(reference_model, current_instruction);
-
-  for (int i = 0; i < num_instructions; i++){
-    Fetch(reference_model);
-    Decode(reference_model, current_instruction);
-    Execute(reference_model, current_instruction);
-    Print_Trace(reference_model, i);
+  std::ofstream trace("../traces/reference_trace.txt");
+  if (!trace){
+    std::cerr << "Could not open reference_trace.txt\n";
+    return 1;
   }
 
+  CPU cpu_model;
+  decodedInst curr_inst;
+
+  std::vector<uint8_t> program;
+
+  program = Read_File("../mem/program.bin");
+  int num_rows = program.size();
+  int num_inst = 0;
+
+  Processor_Init(program, cpu_model);
+
+  std::cout << "INST\tR0\tR1\tR2\tR3\tMEM[100]\tPC\n";
+  trace << "INST\tR0\tR1\tR2\tR3\tMEM[100]\tPC\n";
+
+  while (cpu_model.PC < num_rows){
+    Fetch(cpu_model);
+    Decode(cpu_model, curr_inst);
+    Execute(cpu_model, curr_inst);
+    Print_Console(cpu_model, num_inst++);
+    Print_Trace(trace, cpu_model, num_inst);
+  }
   return 0;
 }
 
@@ -66,11 +72,11 @@ void Fetch(CPU& model){
 
 void Decode(CPU& model, decodedInst& inst){
   inst.opcode = (model.IR1 & (0b111 << 5)) >> 5;
-  inst.dr = model.IR1 & (0b11 << 2) >> 2;
+  inst.dr = (model.IR1 & (0b11 << 2)) >> 2;
   inst.sr = model.IR1 & 0b11;
   inst.ld_imm = model.IR1 & (1 << 4); // no downshift because boolean
 
-  if (inst.opcode > 4 && inst.opcode < 7){
+  if (inst.opcode == 5 || (inst.opcode == 6 && inst.ld_imm)) {
     model.PC += 2;
   } else if (inst.opcode == 7 && model.Z == true){
     model.PC = model.IR2;
@@ -113,12 +119,22 @@ void Execute(CPU& model, decodedInst& inst){
   }
 }
 
-void Print_Trace(CPU& model, int i){
-  std::cout << "Instruction " << i << ": " << '\n';
-  std::cout << "R0: " << static_cast<int>(model.RegisterFile[0]) << '\n';
-  std::cout << "R1: " << static_cast<int>(model.RegisterFile[1]) << '\n';
-  std::cout << "R2: " << static_cast<int>(model.RegisterFile[2]) << '\n';
-  std::cout << "R3: " << static_cast<int>(model.RegisterFile[3]) << '\n';
-  std::cout << "Mem[100]: " << static_cast<int>(model.DataMemory[100]) << '\n';
-  std::cout << "PC: " << static_cast<int>(model.PC) << '\n';
+void Print_Console(CPU& model, int i){
+  std::cout << i << '\t' 
+            << static_cast<int>(model.RegisterFile[0]) << '\t'
+            << static_cast<int>(model.RegisterFile[1]) << '\t'
+            << static_cast<int>(model.RegisterFile[2]) << '\t'
+            << static_cast<int>(model.RegisterFile[3]) << '\t'
+            << static_cast<int>(model.DataMemory[100]) << "\t\t"
+            << static_cast<int>(model.PC) << '\n';
+}
+
+void Print_Trace(std::ostream& out, CPU& model, int i){
+  out << i << '\t'
+      << static_cast<int>(model.RegisterFile[0]) << '\t'
+      << static_cast<int>(model.RegisterFile[1]) << '\t'
+      << static_cast<int>(model.RegisterFile[2]) << '\t'
+      << static_cast<int>(model.RegisterFile[3]) << '\t'
+      << static_cast<int>(model.DataMemory[100]) << "\t\t"
+      << static_cast<int>(model.PC) << '\n';
 }
