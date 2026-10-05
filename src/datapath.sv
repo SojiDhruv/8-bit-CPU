@@ -79,10 +79,11 @@ always_ff @(posedge clk) begin
         mar <= sr_out;
 
     if (ctrl.ld_mdr)
-      if (ctrl.mdr_sel)
-        mdr <= mem_out;
-      else
-        mdr <= sr_out;
+      unique case(ctrl.mdr_sel)
+        2'b11 : mdr <= mem_out;
+        2'b00 : mdr <= sr_out;
+        default : mdr <= ir2;   // mdr_sel = 01 or 10
+      endcase
   end
 
 end

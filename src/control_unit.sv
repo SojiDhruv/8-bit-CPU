@@ -3,135 +3,147 @@
 import cpu_types::*;
 
 module control_unit (
-    input logic clk,
-    input logic reset,
-    input logic [7:0] ir1,
-    input logic Z,
+  input logic clk,
+  input logic reset,
+  input logic [7:0] ir1,
+  input logic Z,
 
-    output control_t ctrl 
+  output control_t ctrl 
 );
 
-    typedef enum logic [3:0]{
-        IR_LOAD,    // Load IR1 and IR2
-        PC_UPDATE,  // PC <- PC + 1
-        DECODE,     // Separate into opcode, dr, sr
-        ADD,        
-        SUB,
-        AND,
-        OR,
-        XOR,
-        ST_MAR,     // MAR <- IR2
-        ST_MDR,     // MDR <- SR
-        MEM_WRITE,  // M[MAR] <- MDR
-        LD_MAR,     // MAR <- IR2
-        LDR_MAR,    // MAR <- SR
-        LD_MDR,     // MDR <- M[MAR]
-        WB_LD,      // DR <- MDR
-        BEQ_CHECK,  // [Z] == 1?
-        BRANCH
-    } state_t;
+  typedef enum logic [4:0]{
+    IR_LOAD,    // 0. Load IR1 and IR2
+    PC_UPDATE,  // 1. PC <- PC + 1
+    DECODE,     // 2. Separate into opcode, dr, sr
 
-    state_t current_state, next_state;
+    ADD,        // 3. 
+    SUB,        // 4.
+    AND,        // 5.
+    OR,         // 6.
+    XOR,        // 7.
 
-    // setting control signals
-    always_comb begin
-
-        ctrl = '0;
-
-        unique case (current_state)
-            
-            // fetch
-            IR_LOAD : ctrl = '0;
-            PC_UPDATE : ctrl = '0;
-            
-            // decode  
-            DECODE : begin
-                ctrl.opcode = ir1[7:5];
-                ctrl.dr = ir1[3:2];
-                ctrl.sr = ir1[1:0];
-            end
-            
-            // execute alu
-            ADD : ctrl.ld_reg = 1; ctrl.ld_flags = 1; ctrl.reg_sel = 0;
-            SUB : ctrl.ld_reg = 1; ctrl.ld_flags = 1; ctrl.reg_sel = 0;
-            AND : ctrl.ld_reg = 1; ctrl.ld_flags = 1; ctrl.reg_sel = 0;
-            OR : ctrl.ld_reg = 1; ctrl.ld_flags = 1; ctrl.reg_sel = 0;
-            XOR : ctrl.ld_reg = 1; ctrl.ld_flags = 1; ctrl.reg_sel = 0;
-            
-            // execute store
-            ST_MAR : ctrl.ld_mar = 1;
-            ST_MDR : ctrl.ld_mdr = 1; ctrl.mdr_sel = 0;
-            MEM_WRITE : ctrl.ld_mem = 1;
-            
-            // execute load
-            LD_MAR : ctrl.ld_mar = 1; ctrl.mar_sel = 1;
-            LDR_MAR : ctrl.ld_mar = 1; ctrl.mar_sel = 0;
-            LD_MDR : ctrl.ld_mdr = 1; ctrl.mdr_sel = 1;
-            WB_LD : ctrl.ld_reg = 1; ctrl.reg_sel = 1;
-            
-            // execute branch
-            BEQ_CHECK : ctrl = '0;
-            BRANCH : ctrl = '0;
-        
-        endcase
+    ST_MAR,     // 8. MAR <- IR2
+    ST_MDR,     // 9. MDR <- SR
+    MEM_WRITE,  // 10. M[MAR] <- MDR
     
-    end
-   
-    // setting next states
-    always_comb begin
+    LD_MAR,     // 11. MAR <- SR
+    LD_MDR,     // 12. MDR <- M[MAR]
+    WB_LD,      // 13. DR <- MDR
+
+    LDI_MDR,    // 14. MDR <- IR2
+
+    BEQ_CHECK,  // 15. [Z] == 1?
+    BRANCH      // 16. 
+  } state_t;
+
+  state_t current_state, next_state;
+
+  // setting control signals
+  always_comb begin
+
+    ctrl = '0;
+
+    unique case (current_state)
         
-        next_state = IR_LOAD;
+      // fetch
+      IR_LOAD : ctrl = '0;
+      PC_UPDATE : ctrl = '0; 
+      
+      // decode  
+      DECODE : begin
+        ctrl.opcode = ir1[7:4];
+        ctrl.dr = ir1[3:2];
+        ctrl.sr = ir1[1:0];
+      end
+      
+      // execute alu
+      ADD : ctrl.ld_reg = 1; ctrl.ld_flags = 1; ctrl.reg_sel = 0;
+      SUB : ctrl.ld_reg = 1; ctrl.ld_flags = 1; ctrl.reg_sel = 0;
+      AND : ctrl.ld_reg = 1; ctrl.ld_flags = 1; ctrl.reg_sel = 0;
+      OR : ctrl.ld_reg = 1; ctrl.ld_flags = 1; ctrl.reg_sel = 0;
+      XOR : ctrl.ld_reg = 1; ctrl.ld_flags = 1; ctrl.reg_sel = 0;
+      
+      // execute store
+      ST_MAR : ctrl.ld_mar = 1;
+      ST_MDR : ctrl.ld_mdr = 1; ctrl.mdr_sel = 2'b00;
+      MEM_WRITE : ctrl.ld_mem = 1;
+      
+      // execute load
+      LD_MAR : ctrl.ld_mar = 1; ctrl.mar_sel = 1;
+      LD_MDR : ctrl.ld_mdr = 1; ctrl.mdr_sel = 0'b11;
+      WB_LD : ctrl.ld_reg = 1; ctrl.reg_sel = 1;
 
-        unique case (current_state)
+      // load immediate
+      LDI_MDR : ctrl.ld_mdr = 1; ctrl.mdr_sel = 2'b10;
+      
+      // execute branch
+      BEQ_CHECK : ctrl = '0;
+      BRANCH : ctrl = '0;
     
-            IR_LOAD : next_state = PC_UPDATE;
-            PC_UPDATE : next_state = DECODE;
+    endcase
+  
+  end
+  
+  // setting next states
+  always_comb begin
+      
+    next_state = IR_LOAD;
 
-            DECODE : begin
-                unique case (ctrl.opcode)
-                    3'b000 : next_state = ADD;
-                    3'b001 : next_state = SUB;
-                    3'b010 : next_state = AND;
-                    3'b011 : next_state = OR;
-                    3'b100 : next_state = XOR;
-                endcase
-            end
+    unique case (current_state)
 
-            ADD : next_state = IR_LOAD;
-            SUB : next_state = IR_LOAD;
-            AND : next_state = IR_LOAD;
-            OR : next_state = IR_LOAD;
-            XOR : next_state = IR_LOAD;
+      IR_LOAD : next_state = PC_UPDATE;
+      PC_UPDATE : next_state = DECODE;
 
-            ST_MAR : next_state = ST_MDR;
-            ST_MDR : next_state = MEM_WRITE;
-            MEM_WRITE : next_state = IR_LOAD;
-
-            LD_MAR : next_state = LD_MDR;
-            LDR_MAR : next_state = LD_MDR;
-            LD_MDR : next_state = WB_LD;
-            WB_LD : next_state = IR_LOAD;
-
-            BEQ_CHECK : begin
-                if (Z)
-                    next_state = BRANCH;
-                else
-                    next_state = IR_LOAD;
-            end
-            BRANCH : next_state = IR_LOAD;
-
+      DECODE : begin
+        unique case (ctrl.opcode)
+          4'b0000 : next_state = ADD;
+          4'b0010 : next_state = SUB;
+          4'b0100 : next_state = AND;
+          4'b0110 : next_state = OR;
+          4'b1000 : next_state = XOR;
+          4'b1010 : next_state = ST_MAR;
+          4'b1100 : next_state = LD_MAR;
+          4'b1101 : next_state = LDI_MDR;
+          4'b1110 : next_state = BEQ_CHECK;
         endcase
+      end
 
-    end
+      ADD : next_state = IR_LOAD;
+      SUB : next_state = IR_LOAD;
+      AND : next_state = IR_LOAD;
+      OR : next_state = IR_LOAD;
+      XOR : next_state = IR_LOAD;
 
-    // fsm engine
-    always_ff @(posedge clk) begin
+      ST_MAR : next_state = ST_MDR;
+      ST_MDR : next_state = MEM_WRITE;
+      MEM_WRITE : next_state = IR_LOAD;
 
-        if (reset)
-            current_state <= IR_LOAD;
+      LD_MAR : next_state = LD_MDR;
+      LD_MDR : next_state = WB_LD;
+      WB_LD : next_state = IR_LOAD;
+
+      LDI_MDR : next_state = WB_LD;
+
+      BEQ_CHECK : begin
+        if (Z)
+            next_state = BRANCH;
         else
-            current_state <= next_state;
-    
-    end
+            next_state = IR_LOAD;
+      end
+      BRANCH : next_state = IR_LOAD;
+
+    endcase
+
+  end
+
+  // fsm engine
+  always_ff @(posedge clk) begin
+
+    if (reset)
+        current_state <= IR_LOAD;
+    else
+        current_state <= next_state;
+  
+  end
 
 endmodule

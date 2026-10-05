@@ -2,7 +2,7 @@
 
 module alu(
     input [7:0] A, B,
-    input [2:0] opcode,
+    input [3:0] opcode,
     output [7:0] alu_flags,
     output reg [7:0] out
 );
@@ -15,10 +15,10 @@ assign diffv = (~diff[7] & ~B[7] & A[7]) | (diff[7] & B[7] & ~A[7]);
 
 assign alu_flags[7:4] = 4'b0000;    // reserved bits
 
-assign alu_flags[3] = (out == 0) && (opcode != 3'b101) && (opcode != 3'b110) && (opcode != 3'b111);     // Z
+assign alu_flags[3] = (out == 0) && (opcode != 4'b1010) && (opcode != 4'b1100) && (opcode != 4'b1101) && (opcode != 4'b1110);     // Z
 assign alu_flags[2] = out[7];         // S
-assign alu_flags[1] = (opcode == 3'b000) ? sumv : (opcode == 3'b001) ? diffv : 1'b0;   // V
-assign alu_flags[0] = (opcode == 3'b000) ? sum[8] : (opcode == 3'b001) ? diff[8] : 1'b0;   // C
+assign alu_flags[1] = (opcode == 4'b0000) ? sumv : (opcode == 4'b0010) ? diffv : 1'b0;   // V
+assign alu_flags[0] = (opcode == 4'b0000) ? sum[8] : (opcode == 4'b0010) ? diff[8] : 1'b0;   // C
 
 // Combinational Logic
 always @(*) begin
@@ -27,11 +27,11 @@ always @(*) begin
     diff = {0'b1, A} + {0'b1, ~B} + 0'b1;
 
     case (opcode)
-        3'b000 : out = sum[7:0];
-        3'b001 : out = diff[7:0];
-        3'b010 : out = A & B;
-        3'b011 : out = A | B;
-        3'b100 : out = A ^ B;
+        4'b0000 : out = sum[7:0];
+        4'b0010 : out = diff[7:0];
+        4'b0100 : out = A & B;
+        4'b0110 : out = A | B;
+        4'b1000 : out = A ^ B;
         default : out = 0;
     endcase
 end
