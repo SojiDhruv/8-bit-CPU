@@ -8,9 +8,9 @@
 #include "reference.hpp"
 
 int main(void){
-  std::ofstream trace("../traces/reference_trace.txt");
+  std::ofstream trace("../traces/reference_trace.log");
   if (!trace){
-    std::cerr << "Could not open reference_trace.txt\n";
+    std::cerr << "Could not open reference_trace.log\n";
     return 1;
   }
 
@@ -19,7 +19,7 @@ int main(void){
 
   std::vector<uint8_t> program;
 
-  program = Read_File("../mem/program.bin");
+  program = Read_File("../program/program.bin");
   int num_rows = program.size();
   int num_inst = 0;
 
@@ -32,8 +32,9 @@ int main(void){
     Fetch(cpu_model);
     Decode(cpu_model, curr_inst);
     Execute(cpu_model, curr_inst);
-    Print_Console(cpu_model, num_inst++);
+    Print_Console(cpu_model, num_inst);
     Print_Trace(trace, cpu_model, num_inst);
+    num_inst++;
   }
   return 0;
 }

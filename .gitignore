@@ -1,1 +1,2 @@
 traces/*.txt
+__pycache__/
