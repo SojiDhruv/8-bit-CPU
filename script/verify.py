@@ -1,7 +1,19 @@
 import os
+import subprocess
+
+compile_process = subprocess.run(["g++", "reference/reference.cpp", "-o", "reference/model.out"], 
+                                  capture_output=True, 
+                                  text=True)
+
+if compile_process.returncode == 0:
+  run_process = subprocess.run(["reference/model.out"], capture_output=True, text=True)
+  print(run_process.stdout)
+else:
+  print("Compilation failed:")
+  print(compile_process.stderr)
 
 # delete old verify log
-filepath = "../traces/verify.log"
+filepath = "traces/verify.log"
 if os.path.exists(filepath):
   os.remove(filepath)
 
@@ -26,8 +38,8 @@ def print_log(message):
 # compare script
 num_fail = 0
 
-reference_headers, ref_dict = tokenize("../traces/reference_trace.log")
-tb_headers, tb_dict = tokenize("../traces/tb_trace.log")
+reference_headers, ref_dict = tokenize("traces/reference_trace.log")
+tb_headers, tb_dict = tokenize("traces/rtl_trace.log")
 
 if reference_headers != tb_headers:
   print("ERROR: Trace headers do not match")
