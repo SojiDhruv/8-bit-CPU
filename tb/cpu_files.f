@@ -2,7 +2,7 @@ rtl/cpu_types.sv
 rtl/alu.v
 rtl/register_file.v
 rtl/memory.v
-rtl/program_counter.v
+rtl/program_counter.sv
 rtl/datapath.sv
 rtl/control_unit.sv
 rtl/cpu.sv

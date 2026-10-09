@@ -8,7 +8,8 @@ module control_unit (
   input logic [7:0] ir1,
   input logic Z,
 
-  output control_t ctrl 
+  output control_t ctrl, 
+  output decoded_inst inst
 );
 
   typedef enum logic [4:0]{
@@ -47,13 +48,25 @@ module control_unit (
         
       // fetch
       IR_LOAD : ctrl = '0;
-      PC_UPDATE : ctrl = '0; 
+      PC_UPDATE : begin
+        case (ir1[7:4])
+          4'b1110 : begin
+            if (Z)
+              ctrl.pc_sel = 2'b10;
+            else
+              ctrl.pc_sel = 2'b01;
+          end 
+          4'b1010, 4'b1101 : ctrl.pc_sel = 2'b01;
+          default : ctrl.pc_sel = 2'b00;
+        endcase
+        ctrl.update_pc = 1; 
+      end
       
       // decode  
       DECODE : begin
-        ctrl.opcode = ir1[7:4];
-        ctrl.dr = ir1[3:2];
-        ctrl.sr = ir1[1:0];
+        inst.opcode = ir1[7:4];
+        inst.dr = ir1[3:2];
+        inst.sr = ir1[1:0];
       end
       
       // execute alu
@@ -89,7 +102,10 @@ module control_unit (
       end
       
       // execute store
-      ST_MAR : ctrl.ld_mar = 1;
+      ST_MAR : begin
+        ctrl.ld_mar = 1;
+        ctrl.mar_sel = 0;
+      end
       ST_MDR : begin
         ctrl.ld_mdr = 1; 
         ctrl.mdr_sel = 2'b00;
@@ -146,7 +162,7 @@ module control_unit (
       PC_UPDATE : next_state = DECODE;
 
       DECODE : begin
-        case (ctrl.opcode)
+        case (inst.opcode)
           4'b0000 : next_state = ADD;
           4'b0010 : next_state = SUB;
           4'b0100 : next_state = AND;
