@@ -13,6 +13,7 @@ package cpu_types;
     logic       ld_mar;
     logic       ld_mdr;
     logic       ld_mem;
+    logic       ld_ir;
     logic       ld_flags;
     logic [1:0] mdr_sel;
     logic       mar_sel;

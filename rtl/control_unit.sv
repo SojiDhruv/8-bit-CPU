@@ -47,7 +47,7 @@ module control_unit (
     unique case (current_state)
         
       // fetch
-      IR_LOAD : ctrl = '0;
+      IR_LOAD : ctrl.ld_ir = 1;
       PC_UPDATE : begin
         case (ir1[7:4])
           4'b1110 : begin

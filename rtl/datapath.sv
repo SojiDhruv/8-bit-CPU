@@ -51,6 +51,7 @@ instruction_memory u_inst_mem (
   .clk(clk),
   .reset(reset),
   .address(pc),
+  .ld_ir(ctrl.ld_ir),
   .ir1(ir1),
   .ir2(ir2)
 );
@@ -71,7 +72,6 @@ assign reg_in = ctrl.reg_sel ? mdr : alu_out;
 always_ff @(posedge clk) begin
   if (reset) begin
     status_register <= 0;
-    pc <= 0;
   end 
   else begin
     if (ctrl.ld_flags)
@@ -91,11 +91,6 @@ always_ff @(posedge clk) begin
         default : mdr <= ir2;   // mdr_sel = 01 or 10
       endcase
     end
-
-    // if (ctrl.reg_sel)
-    //   reg_in <= mdr;
-    // else
-    //   reg_in <= alu_out;
   end
 
 end

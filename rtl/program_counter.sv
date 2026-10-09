@@ -18,7 +18,7 @@ always @(posedge clk) begin
   if (reset)
     program_counter <= 0;
 
-  if (update_ctrl) begin
+  else if (update_ctrl) begin
     unique case(pcmux_sel)
       2'b00 : program_counter <= program_counter + 1;
       2'b01 : program_counter <= program_counter + 2;

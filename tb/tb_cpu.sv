@@ -31,8 +31,13 @@ module tb_cpu;
     trace = $fopen("traces/rtl_trace.log", "w");
     if (trace == 0) $display("ERROR: File was not opened successfully");
 
-    write_header();
+    for (int i = 0; i < 256; i++)
+        dut.u_datapath.u_data_mem.data_mem[i] = 8'h00;
 
+    for (int i = 0; i < 4; i++)
+      dut.u_datapath.u_rf.register_file[i] = 8'h00;
+
+    write_header();
     reset_cpu();
 
     wait (inst == NUM_INSTRUCTIONS);
@@ -73,38 +78,11 @@ module tb_cpu;
       if(dut.u_controls.ctrl.op_complete) begin
         trace_pending <= 1;
       end
-
-      //debugging register and memory update procedure
-      $display("t=%0t state=%0d ld_reg=%0d ld_mem=%0d dr=%0d ir1=%0d ir2=%0d",
-        $time,
-        dut.u_controls.current_state,
-        dut.u_controls.ctrl.ld_reg,
-        dut.u_controls.ctrl.ld_mem,
-        dut.u_controls.inst.dr,
-        dut.u_datapath.ir1,
-        dut.u_datapath.ir2
-      );
-
-      if(dut.u_controls.ctrl.ld_reg)
-        $display(
-            "  REG WRITE: dr=%0d data=%0d",
-            dut.u_controls.inst.dr,
-            dut.u_datapath.reg_in
-        );
-
-      if (dut.u_controls.ctrl.ld_mem)
-        $display(
-            "  MEM WRITE: addr=%0d data=%0d",
-            dut.u_datapath.mar,
-            dut.u_datapath.mdr
-        );
-
     end
     
     else begin
       if (trace_pending) begin
         write_trace();
-        //$display("Trace write happens now");
         inst <= inst + 1;
       end
       trace_pending <= 0;

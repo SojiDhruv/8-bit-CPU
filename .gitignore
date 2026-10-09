@@ -1,2 +1,10 @@
-traces/*.txt
+*.log
+*.o
+*.d
+*.a
+*.out
+.vscode/
+.vs/
 __pycache__/
+traces/
+obj_dir/
